@@ -1,5 +1,5 @@
 %! Author = matteomagnini
-%! Date = 24/02/26
+%! Date = 11/03/26
 
 % Preamble
 \documentclass[11pt]{article}
@@ -12,7 +12,7 @@
 
 \title{
     Intelligent System 2\\
-    Tutorial week 2: First Order Logic
+    Tutorial week 4: Beliefs and Preferences
 }
 
 \author{
@@ -21,7 +21,7 @@
 }
 
 \date{
-    26 February, 2026
+    12 March, 2026
 }
 
 % Document
@@ -29,118 +29,190 @@
 
     \maketitle
 
-    \subsection{Knowledge Representation: Exercise}
-    \label{subsec:knowledge-representation:-exercise}
+    \section{Solutions}
 
-    Let $\mathcal{L}$ be the language with $\mathsf{Pred} = \{\text{Child\_of}_{(2)},\, \text{Male}_{(1)},\, \text{Female}_{(1)}\}$.
-    Expand $\mathcal{L}$ to include the predicates:
+    \subsection{Asparagus}
 
-    \textit{Parent\_of(2), Father\_of(2), Mother\_of(2), Sibling\_of(2), Uncle\_of(2), Grandma\_of(2), Cousin\_of(2)}.
+    The propositional variables are:
+    \begin{itemize}
+        \item $f$: eat with fingers
+        \item $a$: eat asparagus
+    \end{itemize}
 
-    Give a \ac{FOL} formula that defines each new predicate.
-    %
+    We formalize the statements as:
+    \begin{align*}
+        &\text{(1)}\quad O(\neg f \mid \top) \\
+        &\text{(2)}\quad P(f \mid a) \\
+        &\text{(3)}\quad a
+    \end{align*}
+    where $O(\varphi \mid \psi)$ stands for ``it ought to be that $\varphi$ given $\psi$'' and $P(\varphi\mid\psi)$ for ``it is permitted that $\varphi$ given $\psi$''. Recall that $P(\varphi \mid \psi) \equiv \neg O(\neg\varphi \mid \psi)$.
+
+    Now, we construct a model $(S, \preceq, V)$:
+    \begin{itemize}
+        \item $S = \{s_1, s_2, s_3, s_4\}$
+        \item $V(s_1)=\emptyset$, $V(s_2)=\{a\}$, $V(s_3)=\{f\}$, $V(s_4)=\{a, f\}$
+    \end{itemize}
+
+    The preorder $\preceq$ has to ensure the normative statements hold:
+    \begin{itemize}
+        \item (1$'$): $\max_{\preceq}(\|\top\|) \subseteq \|\neg f\|$
+        \item (2$'$): There exists $s \in \max_{\preceq}(\|a\|)$ such that $s \models f$
+    \end{itemize}
+
+    A preorder satisfying these requirements is, for instance:
+    \begin{align*}
+        & s_3 \preceq s_1,\quad s_3 \preceq s_2,\quad s_3 \preceq s_4,\\
+        & s_2 \preceq s_1,\quad s_4 \preceq s_1
+    \end{align*}
+
+    Now, let's explicitly derive the semantic satisfaction condition for\\
+    $P(f \mid a)$:
+    \begin{align*}
+        P(f \mid a) \equiv \neg O(\neg f \mid a) \\
+        O(\neg f \mid a)\ \text{is true iff}~\max_{\preceq}(\|a\|) \subseteq \|\neg f\| \\
+        P(f \mid a)~\text{is true iff it is \emph{not} the case that all maximal $a$-worlds are $\neg f$-worlds,} \\
+        \text{i.e.,}\ \neg\left( \max_{\preceq}(\|a\|) \subseteq \|\neg f\| \right) \\
+        \text{which is equivalent to:}\ \exists s \in \max_{\preceq}(\|a\|)\ \text{such that}\ s \not\models \neg f \\
+        \text{or, equivalently,}\ \exists s \in \max_{\preceq}(\|a\|)\ \text{such that}\ s \models f
+    \end{align*}
+
+    To check what follows, consider only states satisfying $a$ (i.e., $s_2$, $s_4$).
+    Draw the model (as a preorder diagram) to visually check all conditions.
+
+    \vspace{1em}
+
+    \subsection{Taxes}
+
+    The propositional variables are:
+    \begin{itemize}
+        \item $w$: you work
+        \item $t$: you pay taxes
+        \item $f$: you fill a form
+    \end{itemize}
+
+    We formalize:
+    \begin{align*}
+        & (1)~ w \rightarrow t \\
+        & (2)~ t \rightarrow f
+    \end{align*}
+
+    Let's derive what follows:
+
+    \textbf{Step 1: Transitivity.} From $(1)$ and $(2)$, we have:
     \[
-    \begin{array}{ll}
-    \forall x\, \forall y\;(\text{Parent\_of}(x, y) \leftrightarrow \text{Child\_of}(y, x)) \\
-    \forall x\, \forall y\;(\text{Father\_of}(x, y) \leftrightarrow \text{Parent\_of}(x, y) \wedge \text{Male}(x)) \\
-    \forall x\, \forall y\;(\text{Mother\_of}(x, y) \leftrightarrow \text{Parent\_of}(x, y) \wedge \text{Female}(x)) \\
-    \forall x\, \forall y\;(\text{Sibling\_of}(x, y) \leftrightarrow \exists p\, (\text{Parent\_of}(p, x) \wedge \text{Parent\_of}(p, y) \wedge x \not\approx y)) \\
-    \forall x\, \forall y\;(\text{Uncle\_of}(x, y) \leftrightarrow \exists p\, (\text{Parent\_of}(p, y) \wedge \text{Sibling\_of}(x, p) \wedge \text{Male}(x))) \\
-    \forall x\, \forall y\;(\text{Grandma\_of}(x, y) \leftrightarrow \exists p\, (\text{Parent\_of}(p, y) \wedge \text{Mother\_of}(x, p))) \\
-    \forall x\, \forall y\;(\text{Cousin\_of}(x, y) \leftrightarrow \exists p\, \exists q\, (\text{Parent\_of}(p, x) \wedge \text{Parent\_of}(q, y) \wedge \text{Sibling\_of}(p, q)))
-    \end{array}
+    w \rightarrow t \rightarrow f
+    \]
+    By transitivity of implication:
+    \[
+    w \rightarrow f
     \]
 
-    \textbf{Hint:} You can use predicates already defined when defining the theory for other predicates.
+    \textbf{Step 2: Table of all possible valuations}
 
-    \section{Solutions}\label{sec:solutions}
+    All possible combinations for $w,t,f$ (listing only unique possibilities):
 
-    \subsection{Solution to Exercise 1}\label{subsec:solution-to-exercise-1}
+    \begin{center}
+    \begin{tabular}{c|c|c|c}
+    Case & $w$ & $t$ & $f$ \\ \hline
+    A & 0 & 0 & 0\\
+    B & 1 & 1 & 1\\
+    C & 0 & 1 & 1\\
+    D & 1 & 1 & 0\ [excluded: $t \rightarrow f$ violated]\\
+    E & 1 & 0 & 0\ [excluded: $w \rightarrow t$ violated]
+    \end{tabular}
+    \end{center}
 
-    \begin{enumerate}
-        \item \textbf{Interpretation of the terms:}
-        \begin{enumerate}
-            \item $f(f(b))$:
-            \begin{itemize}
-                \item $b^\mathcal{M} = \square$
-                \item $f^\mathcal{M}(\square) = \triangledown$
-                \item $f^\mathcal{M}(\triangledown) = \lozenge$
-                \item \textbf{Result:} $(f(f(b)))^\mathcal{M} = \lozenge$
-            \end{itemize}
-            \item $R(a, f(b))$:
-            \begin{itemize}
-                \item $a^\mathcal{M} = \triangle$
-                \item $f^\mathcal{M}(b^\mathcal{M}) = f^\mathcal{M}(\square) = \triangledown$
-                \item $R^\mathcal{M}$ contains $(\triangle, \triangledown)$
-                \item \textbf{Result:} $R(a, f(b))^\mathcal{M} = \text{true}$
-            \end{itemize}
-            \item $R(f(a), f(f(b)))$:
-            \begin{itemize}
-                \item $f^\mathcal{M}(a^\mathcal{M}) = f^\mathcal{M}(\triangle) = \square$
-                \item $f(f(b))^\mathcal{M} = \lozenge$
-                \item $R^\mathcal{M}$ contains $(\square, \lozenge)$
-                \item \textbf{Result:} $R(f(a), f(f(b)))^\mathcal{M} = \text{true}$
-            \end{itemize}
-        \end{enumerate}
+    Valid models:
+    \begin{itemize}
+      \item $w=0,t=0,f=0$ (did not work, did not pay, did not fill)
+      \item $w=1,t=1,f=1$ (worked, paid, filled)
+      \item $w=0,t=1,f=1$ (did not work, paid, filled: this is technically possible in logic, but may not be realistic)
+    \end{itemize}
 
-        \item \textbf{Are the following formulas satisfied in $\mathcal{M}$? Justify briefly.}
-        \begin{enumerate}
-            \item $R(a, f(b))$
-            \begin{itemize}
-                \item $a^\mathcal{M} = \triangle$, $f(b)^\mathcal{M} = \triangledown$
-                \item $(\triangle, \triangledown) \in R^\mathcal{M}$
-                \item \textbf{Result:} Satisfied (True)
-            \end{itemize}
-            \item $R(f(f(f(a))), f(b))$
-            \begin{itemize}
-                \item $f(a) = \square$, $f(f(a)) = \triangledown$, $f(f(f(a))) = \lozenge$
-                \item $f(b) = \triangledown$
-                \item $(\lozenge, \triangledown) \notin R^\mathcal{M}$
-                \item \textbf{Result:} Not satisfied (False)
-            \end{itemize}
-            \item $\forall x_1\; (f(f(f(f(x_1)))) \approx x_1)$
-            \begin{itemize}
-                \item For all $m \in M$, $f(f(f(f(m)))) = m$ because $f$ is a permutation of order 4.
-                \item \textbf{Result:} Satisfied (True)
-            \end{itemize}
-        \end{enumerate}
-    \end{enumerate}
+    \textbf{Facts derivable:}
+    If you work ($w$), you must pay taxes ($t$) and fill in the form ($f$).
 
-    \subsection{Solution to Exercise 2}\label{subsec:solution-to-exercise-2}
+    \textbf{Contrapositive:}
+    If you did not fill the form, you did not pay taxes; if you did not pay taxes, you did not work.
 
-    Provide a model and a counter-model for the following formulas:
+    \vspace{1em}
 
-    \begin{enumerate}
-        \item $\forall x\,((P(x, b) \wedge Q(x)) \rightarrow R(x, a))$\\
-        \textbf{Answer:}
-        \begin{itemize}
-            \item \textit{Model:}
-            $\mathcal{M} = (\{1\};\ a^\mathcal{M} = 1;\ b^\mathcal{M} = 1;\ R^\mathcal{M} = \{\langle 1, 1 \rangle\};\ P^\mathcal{M} = \emptyset;\ Q^\mathcal{M} = \emptyset)$
-            \item \textit{Counter-model:}
-            $\mathcal{M} = (\{1\};\ a^\mathcal{M} = 1;\ b^\mathcal{M} = 1;\ P^\mathcal{M} = \{\langle 1, 1 \rangle\};\ Q^\mathcal{M} = \{1\};\ R^\mathcal{M} = \emptyset)$
-        \end{itemize}
+    \subsection{Tweety}
 
-        \item $\forall y\,(\exists x\ (R(a, x) \rightarrow (P(y, x) \wedge Q(y))))$\\
-        \textbf{Answer:}
-        \begin{itemize}
-            \item \textit{Model:}
-            $\mathcal{M} = (\{1\};\ a^\mathcal{M} = 1;\ P^\mathcal{M} = \{\langle 1, 1 \rangle\};\ Q^\mathcal{M} = \{1\};\ R^\mathcal{M} = \emptyset)$
-            \item \textit{Counter-model:}
-            $\mathcal{M} = (\{1\};\ a^\mathcal{M} = 1;\ R^\mathcal{M} = \{\langle 1, 1 \rangle\};\ P^\mathcal{M} = \emptyset;\ Q^\mathcal{M} = \emptyset)$
-        \end{itemize}
-    \end{enumerate}
+    We need:
+    \begin{itemize}
+        \item $b$: is a bird
+        \item $p$: is a penguin
+        \item $f$: can fly
+        \item $t$: Tweety
+    \end{itemize}
+    We formalize:
+    \begin{align*}
+        & (f \mid b) \qquad &&\text{(typically, birds fly)}\\
+        & (\neg f \mid p) &&\text{(typically, penguins do not fly)}\\
+        & p \rightarrow b \\
+        & t \rightarrow p
+    \end{align*}
 
-    \subsection{Solution to Exercise 3}\label{subsec:solution-to-exercise-3}
+    We first consider variables $b, p, f$ (ignoring $t$ at first).
+    All possible worlds:
+    \begin{align*}
+        & \emptyset,\ p,\ b,\ f,\ pb,\ bf,\ pf,\ pbf
+    \end{align*}
 
-    \begin{enumerate}
-        \item $\forall x\, (\text{Ostrich}(x) \rightarrow (\text{Bird}(x) \wedge \neg \text{Fly}(x) \wedge \text{Wings}(x)))$\\[1ex]
-        ``All ostriches are birds, do not fly, and have wings.''
+    Assign ``surprise rank'' based on conditional violations:
+    \begin{itemize}
+        \item $\emptyset$: rank $0$ (no violations)
+        \item $b$: rank $a_1$ (\emph{violates} ``if bird then flies'')
+        \item $f$: rank $0$
+        \item $pb$: rank $a_1$
+        \item $bf$: rank $0$
+        \item $pbf$: rank $a_2$ (\emph{violates} ``if penguin then does not fly'')
+    \end{itemize}
+    Take $a_1 < a_2$ (e.g., $a_1=1$, $a_2=2$). Now:
+    \begin{itemize}
+        \item Minimal $b$-worlds (birds) satisfy $f$: so by default, birds fly.
+        \item Minimal $p$-worlds (penguins) satisfy $\neg f$: by default, penguins do not fly.
+    \end{itemize}
 
-        \item $\forall x\, \forall y\, ((\text{Wolf}(x) \wedge \text{Deer}(y)) \rightarrow \text{Hunts}(x, y))$\\[1ex]
-        ``Every wolf hunts every deer.''
+    Once $t$ is added (Tweety is a penguin), restrict to worlds where $t$ is true, i.e., $t \rightarrow p$, then $t \rightarrow b$ via $p \rightarrow b$.
 
-        \item $\forall x\, ((\text{Boat}(x) \wedge \text{Floats}(x, \text{Pacific})) \rightarrow (\neg\text{Leaky}(x) \wedge \exists y\, (\text{Crewed}(x, y))))$\\[1ex]
-        ``Every boat that floats in the Pacific is not leaky and is crewed by at least one person.''
-    \end{enumerate}
+    \vspace{1em}
+
+    \subsection{Chisholm's Paradox}
+
+    Propositional variables:
+    \begin{itemize}
+        \item $g$: Jones goes to assist his neighbors
+        \item $t$: Jones tells them he is coming
+    \end{itemize}
+    Formalization:
+    \begin{align*}
+        & (1)~ O(g) &&\text{(Jones ought to go)}\\
+        & (2)~ O(t \mid g) &&\text{(if he goes, he ought to tell)}\\
+        & (3)~ O(\neg t \mid \neg g) &&\text{(if he doesn't go, he ought \emph{not} to tell)}\\
+        & (4)~ \neg g &&\text{(he does not go)}
+    \end{align*}
+
+    \textbf{Analysis:}
+    \begin{itemize}
+        \item Factual: $\neg g$ (Jones does not go)
+        \item By (3): $O(\neg t \mid \neg g)$, so: it ought to be that Jones does not tell them he is coming.
+        \item By (1): Jones still ought to go, but in fact he does not.
+        \item By contrary-to-duty reasoning, the three norms may be in tension (classic deontic paradox); you can represent this either in a Kripke frame or as a priority structure, and observe that all cannot be jointly realised if Jones does not go but also fulfills all other obligations.
+    \end{itemize}
+
+    \textbf{Explicit calculation:}\\
+    Possible worlds: $(g, t)$, $(g, \neg t)$, $(\neg g, t)$, $(\neg g, \neg t)$
+
+    Given $\neg g$ is a fact, concentrate on $(\neg g, t)$ and $(\neg g, \neg t)$:
+    \begin{itemize}
+        \item (3) tells us it ought to be $(\neg g, \neg t)$.
+        \item (1) still says he ought to go.
+    \end{itemize}
+    This illustrates the paradox: the ideal ($g,\ldots$) is not met, so we fall to the closest achievable, which is $(\neg g, \neg t)$.
+
+    \vspace{0.5em}
+    \textbf{Summary:} The paradox shows the difficulty of modelling so-called ``contrary-to-duty'' obligations in standard deontic logic.
 
 \end{document}
